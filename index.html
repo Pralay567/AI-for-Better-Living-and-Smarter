@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoGrid AI — Smart Home Energy Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --bg:#0B1D18;
+    --surface:#12281F;
+    --surface-2:#17362A;
+    --surface-3:#1E4232;
+    --line:#274A3A;
+    --lime:#C8F04F;
+    --lime-dim:#8FB33A;
+    --amber:#FF7A45;
+    --text:#EAF3EC;
+    --text-muted:#7FA08E;
+    --text-faint:#527063;
+    --danger:#FF6161;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px;}
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:32px;
+    flex-wrap:wrap;gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;background:var(--lime);
+    display:flex;align-items:center;justify-content:center;
+    color:#0B1D18;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;
+  }
+  .brand-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;letter-spacing:.2px;}
+  .brand-sub{font-size:12px;color:var(--text-muted);margin-top:1px;}
+  .header-right{display:flex;align-items:center;gap:18px;}
+  .status-pill{
+    display:flex;align-items:center;gap:7px;background:var(--surface-2);
+    border:1px solid var(--line);padding:6px 13px;border-radius:99px;font-size:12.5px;color:var(--lime);
+  }
+  .status-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:blink 1.8s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .clock{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-muted);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    display:grid;grid-template-columns:1.15fr 1fr;gap:28px;margin-bottom:38px;align-items:stretch;
+  }
+  @media (max-width:820px){.hero{grid-template-columns:1fr;}}
+  .hero-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:26px 28px;
+  }
+  .eyebrow{font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text-faint);font-weight:600;margin-bottom:14px;}
+  .live-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .live-number{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:56px;color:var(--lime);letter-spacing:-1px;}
+  .live-unit{font-size:20px;color:var(--text-muted);font-family:'Space Grotesk',sans-serif;}
+  .live-caption{color:var(--text-muted);font-size:13.5px;margin-top:6px;}
+  .pulse-wrap{margin-top:18px;height:74px;position:relative;overflow:hidden;border-radius:10px;background:var(--surface-2);}
+  .savings-row{display:flex;gap:22px;margin-top:22px;flex-wrap:wrap;}
+  .savings-item{flex:1;min-width:130px;background:var(--surface-2);border-radius:12px;padding:13px 15px;}
+  .savings-label{font-size:11.5px;color:var(--text-muted);margin-bottom:4px;}
+  .savings-value{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;color:var(--text);}
+  .savings-value.pos{color:var(--lime);}
+
+  .insights-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px;
+    display:flex;flex-direction:column;
+  }
+  .insights-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;overflow-y:auto;max-height:280px;padding-right:4px;}
+  .insight{
+    display:flex;gap:10px;padding:11px 12px;border-radius:11px;background:var(--surface-2);
+    border-left:3px solid var(--lime-dim);font-size:13.5px;
+  }
+  .insight.alert{border-left-color:var(--amber);}
+  .insight.danger{border-left-color:var(--danger);}
+  .insight-icon{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:13px;flex-shrink:0;width:20px;height:20px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;background:var(--surface-3);color:var(--lime);}
+  .insight.alert .insight-icon{color:var(--amber);}
+  .insight.danger .insight-icon{color:var(--danger);}
+  .insight-text{color:var(--text);}
+  .insight-text b{color:var(--lime);font-weight:600;}
+
+  /* ---------- Section headers ---------- */
+  .section-title{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:19px;margin:0 0 4px;
+  }
+  .section-sub{color:var(--text-muted);font-size:13.5px;margin:0 0 18px;}
+
+  /* ---------- Devices ---------- */
+  .devices-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:42px;
+  }
+  .device-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:17px;
+    transition:border-color .15s;
+  }
+  .device-card.on{border-color:var(--lime-dim);}
+  .device-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+  .device-name{font-weight:600;font-size:14.5px;}
+  .device-cat{font-size:11.5px;color:var(--text-faint);margin-top:2px;}
+  .switch{
+    width:38px;height:22px;border-radius:99px;background:var(--surface-3);position:relative;cursor:pointer;
+    border:1px solid var(--line);flex-shrink:0;
+  }
+  .switch.on{background:var(--lime-dim);}
+  .switch-knob{
+    width:16px;height:16px;border-radius:50%;background:var(--text);position:absolute;top:2px;left:2px;
+    transition:left .15s;
+  }
+  .switch.on .switch-knob{left:18px;background:var(--bg);}
+  .device-watts{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--text-muted);}
+  .device-card.on .device-watts{color:var(--lime);}
+  .device-watts span{font-size:12px;color:var(--text-faint);margin-left:4px;}
+  .device-peak-tag{
+    display:inline-block;margin-top:8px;font-size:10.5px;padding:2px 8px;border-radius:99px;
+    background:rgba(255,122,69,.14);color:var(--amber);
+  }
+
+  /* ---------- Charts ---------- */
+  .charts-row{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;margin-bottom:42px;}
+  @media (max-width:900px){.charts-row{grid-template-columns:1fr;}}
+  .chart-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px;}
+  .chart-holder{position:relative;width:100%;height:230px;margin-top:6px;}
+  .rank-badge{
+    margin-top:14px;display:flex;align-items:center;gap:10px;background:var(--surface-2);
+    border-radius:12px;padding:12px 14px;
+  }
+  .rank-badge-num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;color:var(--lime);}
+  .rank-badge-text{font-size:12.5px;color:var(--text-muted);}
+
+  footer{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+    padding-top:22px;border-top:1px solid var(--line);color:var(--text-faint);font-size:12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <div>
+        <div class="brand-name">EcoGrid AI</div>
+        <div class="brand-sub">Smart energy for smarter communities</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="status-pill"><span class="status-dot"></span> AI monitoring active</div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-card">
+      <div class="eyebrow">Live household draw</div>
+      <div class="live-row">
+        <span class="live-number" id="liveKw">3.24</span>
+        <span class="live-unit">kW</span>
+      </div>
+      <div class="live-caption" id="liveCaption">Reading 6 connected devices · updates every 2 seconds</div>
+      <div class="pulse-wrap"><svg id="pulseSvg" width="100%" height="74" viewBox="0 0 600 74" preserveAspectRatio="none"></svg></div>
+      <div class="savings-row">
+        <div class="savings-item">
+          <div class="savings-label">Est. monthly savings</div>
+          <div class="savings-value pos" id="savingsMoney">₹0</div>
+        </div>
+        <div class="savings-item">
+          <div class="savings-label">CO₂ avoided / month</div>
+          <div class="savings-value" id="savingsCo2">0 kg</div>
+        </div>
+        <div class="savings-item">
+          <div class="savings-label">Devices online</div>
+          <div class="savings-value" id="devicesOnline">0 / 6</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insights-card">
+      <div class="eyebrow">AI insights feed</div>
+      <div style="font-size:13.5px;color:var(--text-muted)">Rule-based recommendations from live device + time-of-day patterns</div>
+      <div class="insights-list" id="insightsList"></div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="section-title">Connected devices</h2>
+    <p class="section-sub">Toggle a device to see live load and AI guidance update in real time.</p>
+    <div class="devices-grid" id="devicesGrid"></div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h2 class="section-title">24-hour forecast</h2>
+      <p class="section-sub">Predicted usage curve with peak-tariff window highlighted (6–10 PM).</p>
+      <div class="chart-holder"><canvas id="forecastChart" role="img" aria-label="Line chart of predicted 24 hour household energy usage, with a peak between 6pm and 10pm"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h2 class="section-title">Community comparison</h2>
+      <p class="section-sub">Your home vs. nearby households this month.</p>
+      <div class="chart-holder" style="height:190px;"><canvas id="communityChart" role="img" aria-label="Bar chart comparing your energy usage to your neighborhood and city averages"></canvas></div>
+      <div class="rank-badge">
+        <div class="rank-badge-num">Top 15%</div>
+        <div class="rank-badge-text">most energy-efficient homes in your locality this month</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>EcoGrid AI · hackathon prototype · all data simulated for demo purposes</div>
+    <div>Theme: AI for Better Living and Smarter Communities</div>
+  </footer>
+
+</div>
+
+<script>
+const PEAK_START = 18, PEAK_END = 22;
+
+const devices = [
+  {id:'ac',      name:'Air conditioner', cat:'Climate',   watts:1450, on:true,  peakSensitive:true},
+  {id:'heater',  name:'Water heater',    cat:'Water',      watts:2000, on:false, peakSensitive:true},
+  {id:'ev',      name:'EV charger',      cat:'Mobility',   watts:3200, on:false, peakSensitive:true},
+  {id:'washer',  name:'Washing machine', cat:'Appliance',  watts:520,  on:false, peakSensitive:false},
+  {id:'lights',  name:'Smart lighting',  cat:'Lighting',   watts:90,   on:true,  peakSensitive:false},
+  {id:'fridge',  name:'Refrigerator',    cat:'Appliance',  watts:150,  on:true,  peakSensitive:false},
+];
+
+let pulseHistory = new Array(60).fill(3.2);
+let insightsShown = new Set();
+
+function currentHour(){ return new Date().getHours() + new Date().getMinutes()/60; }
+function isPeak(h){ return h >= PEAK_START && h < PEAK_END; }
+
+function renderDevices(){
+  const grid = document.getElementById('devicesGrid');
+  grid.innerHTML = '';
+  devices.forEach(d=>{
+    const card = document.createElement('div');
+    card.className = 'device-card' + (d.on ? ' on' : '');
+    card.innerHTML = `
+      <div class="device-top">
+        <div>
+          <div class="device-name">${d.name}</div>
+          <div class="device-cat">${d.cat}</div>
+        </div>
+        <div class="switch ${d.on ? 'on' : ''}" data-id="${d.id}"><div class="switch-knob"></div></div>
+      </div>
+      <div class="device-watts">${d.on ? d.watts : 0}<span>W</span></div>
+      ${d.peakSensitive ? '<div class="device-peak-tag">peak-sensitive</div>' : ''}
+    `;
+    grid.appendChild(card);
+  });
+  grid.querySelectorAll('.switch').forEach(sw=>{
+    sw.addEventListener('click', ()=>{
+      const dev = devices.find(x=>x.id===sw.dataset.id);
+      dev.on = !dev.on;
+      renderDevices();
+      updateInsights();
+      updateSavings();
+    });
+  });
+}
+
+function totalLoadKw(){
+  const base = devices.reduce((s,d)=> s + (d.on ? d.watts : 0), 0);
+  return base/1000;
+}
+
+function updateLive(){
+  const jitter = (Math.random()-0.5)*0.15;
+  const target = totalLoadKw();
+  const displayed = Math.max(0.1, target + jitter);
+  document.getElementById('liveKw').textContent = displayed.toFixed(2);
+  const onCount = devices.filter(d=>d.on).length;
+  document.getElementById('devicesOnline').textContent = `${onCount} / ${devices.length}`;
+  document.getElementById('liveCaption').textContent =
+    `Reading ${onCount} active device${onCount!==1?'s':''} · updates every 2 seconds`;
+  pulseHistory.push(displayed);
+  pulseHistory.shift();
+  drawPulse();
+}
+
+function drawPulse(){
+  const svg = document.getElementById('pulseSvg');
+  const w = 600, h = 74;
+  const max = Math.max(4.5, ...pulseHistory);
+  const step = w / (pulseHistory.length - 1);
+  let d = '';
+  pulseHistory.forEach((v,i)=>{
+    const x = i*step;
+    const y = h - (v/max)*(h-10) - 4;
+    d += (i===0 ? `M${x},${y}` : ` L${x},${y}`);
+  });
+  svg.innerHTML = `
+    <path d="${d}" fill="none" stroke="#C8F04F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+    <path d="${d} L${w},${h} L0,${h} Z" fill="#C8F04F" opacity="0.08"/>
+  `;
+}
+
+function updateSavings(){
+  const onWatts = devices.filter(d=>d.on).reduce((s,d)=>s+d.watts,0);
+  const offPeakShiftable = devices.filter(d=>d.peakSensitive && !d.on).length;
+  const money = offPeakShiftable * 340 + (devices.find(d=>d.id==='ev' && !d.on) ? 260 : 0);
+  const co2 = Math.round((5000 - onWatts) / 25);
+  document.getElementById('savingsMoney').textContent = '₹' + Math.max(0, money).toLocaleString('en-IN');
+  document.getElementById('savingsCo2').textContent = Math.max(0, co2) + ' kg';
+}
+
+function addInsight(key, html, level){
+  if (insightsShown.has(key)) return;
+  insightsShown.add(key);
+  const list = document.getElementById('insightsList');
+  const el = document.createElement('div');
+  el.className = 'insight' + (level ? ' '+level : '');
+  el.innerHTML = `<div class="insight-icon">${level==='danger'?'!':level==='alert'?'~':'✓'}</div><div class="insight-text">${html}</div>`;
+  list.prepend(el);
+  while(list.children.length > 6) list.removeChild(list.lastChild);
+}
+
+function updateInsights(){
+  const h = currentHour();
+  const peak = isPeak(h);
+  const ev = devices.find(d=>d.id==='ev');
+  const heater = devices.find(d=>d.id==='heater');
+  const ac = devices.find(d=>d.id==='ac');
+
+  if (ev.on && peak){
+    addInsight('ev-peak-'+Date.now(), `<b>EV charging during peak hours.</b> Shifting to 11 PM–5 AM off-peak window could save an estimated ₹260/month.`, 'alert');
+  }
+  if (heater.on && peak){
+    addInsight('heater-peak-'+Date.now(), `<b>Water heater running at peak tariff.</b> Consider a scheduled 90-minute pre-heat before 6 PM instead.`, 'alert');
+  }
+  if (ac.on && !peak && h>=1 && h<5){
+    addInsight('ac-night-'+Date.now(), `<b>AC active late at night.</b> Raising the setpoint by 1–2°C keeps comfort while cutting draw ~8%.`, 'danger');
+  }
+  const onCount = devices.filter(d=>d.on).length;
+  if (onCount <= 3){
+    addInsight('efficient-'+Math.floor(Date.now()/30000), `Nice work — current load is lean. <b>You're pacing ahead of your monthly efficiency goal.</b>`, null);
+  }
+}
+
+function tickClock(){
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+/* ---------- Forecast chart ---------- */
+function buildForecastChart(){
+  const labels = Array.from({length:24}, (_,i)=> i+':00');
+  const data = labels.map((_,h)=>{
+    let base = 2.2 + Math.sin((h-4)/24*Math.PI*2)*1.1;
+    if (h>=18 && h<22) base += 2.3;
+    if (h>=0 && h<5) base -= 0.6;
+    return Math.max(0.6, +(base + (Math.random()-0.5)*0.2).toFixed(2));
+  });
+  const ctx = document.getElementById('forecastChart');
+  new Chart(ctx, {
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label:'Predicted load (kW)',
+        data,
+        borderColor:'#C8F04F',
+        backgroundColor:'rgba(200,240,79,0.12)',
+        fill:true,
+        tension:0.35,
+        pointRadius:0,
+        borderWidth:2
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{ color:'#7FA08E', maxRotation:0, autoSkip:true, maxTicksLimit:8 }, grid:{ color:'#1c352a' } },
+        y:{ ticks:{ color:'#7FA08E' }, grid:{ color:'#1c352a' } }
+      }
+    }
+  });
+}
+
+/* ---------- Community chart ---------- */
+function buildCommunityChart(){
+  const ctx = document.getElementById('communityChart');
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['Your home','Neighborhood avg','City avg'],
+      datasets:[{
+        label:'kWh / day',
+        data:[8.4, 11.2, 13.6],
+        backgroundColor:['#C8F04F','#274A3A','#274A3A'],
+        borderRadius:6,
+        maxBarThickness:46
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ ticks:{ color:'#7FA08E' }, grid:{ display:false } },
+        y:{ ticks:{ color:'#7FA08E' }, grid:{ color:'#1c352a' } }
+      }
+    }
+  });
+}
+
+renderDevices();
+updateSavings();
+updateInsights();
+buildForecastChart();
+buildCommunityChart();
+tickClock();
+setInterval(tickClock, 1000);
+setInterval(updateLive, 2000);
+setInterval(updateInsights, 15000);
+updateLive();
+</script>
+</body>
+</html>
